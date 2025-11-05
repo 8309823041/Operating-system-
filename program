@@ -1,0 +1,115 @@
+Question 1
+
+#include <stdio.h>
+#include <unistd.h>
+
+int main() {
+    pid_t pid;
+
+    // Create a new process
+    pid = fork();
+
+    if (pid < 0) {
+        // fork() returns negative value if creation failed
+        printf("Process creation failed.\n");
+    } 
+    else if (pid == 0) {
+        // Child process
+        printf("Child Process:\n");
+        printf("Process ID (PID): %d\n", getpid());
+        printf("Parent Process ID (PPID): %d\n", getppid());
+    } 
+    else {
+        // Parent process
+        printf("Parent Process:\n");
+        printf("Process ID (PID): %d\n", getpid());
+        printf("Parent Process ID (PPID): %d\n", getppid());
+    }
+
+    return 0;
+}
+
+Question 2
+
+#include <stdio.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main() {
+    int source, target;
+    char buffer[100];
+    int n;
+
+    // Open source file in read-only mode
+    source = open("input.txt", O_RDONLY);
+
+    // Create or open target file in write mode
+    target = open("output.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+
+    // Read from source and write to target
+    while ((n = read(source, buffer, sizeof(buffer))) > 0) {
+        write(target, buffer, n);
+    }
+
+    // Close both files
+    close(source);
+    close(target);
+
+    printf("File copied successfully!\n");
+    return 0;
+}
+
+Question 3
+
+#include <stdio.h>
+
+int main() {
+    int n, i;
+    float avg_wait = 0, avg_tat = 0;  // Average waiting time & turnaround time
+
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+
+    int bt[n], wt[n], tat[n];  // Burst Time, Waiting Time, Turnaround Time
+
+    // Input burst time for each process
+    printf("Enter Burst Time for each process:\n");
+    for (i = 0; i < n; i++) {
+        printf("Process %d: ", i + 1);
+        scanf("%d", &bt[i]);
+    }
+
+    // Waiting time for first process is 0
+    wt[0] = 0;
+
+    // Calculate waiting time for each process
+    for (i = 1; i < n; i++) {
+        wt[i] = wt[i - 1] + bt[i - 1];
+    }
+
+    // Calculate turnaround time for each process
+    for (i = 0; i < n; i++) {
+        tat[i] = wt[i] + bt[i];
+    }
+
+    // Calculate averages
+    for (i = 0; i < n; i++) {
+        avg_wait += wt[i];
+        avg_tat += tat[i];
+    }
+
+    avg_wait /= n;
+    avg_tat /= n;
+
+    // Display results
+    printf("\nProcess\tBurst Time\tWaiting Time\tTurnaround Time\n");
+    for (i = 0; i < n; i++) {
+        printf("P%d\t\t%d\t\t%d\t\t%d\n", i + 1, bt[i], wt[i], tat[i]);
+    }
+
+    printf("\nAverage Waiting Time = %.2f", avg_wait);
+    printf("\nAverage Turnaround Time = %.2f\n", avg_tat);
+
+    return 0;
+}
+
